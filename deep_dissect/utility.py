@@ -10,11 +10,11 @@ def get_model_state_dict_and_keys(
     This is useful for identifying the naming of the components of a checkpoint file.
 
     Parameters:
-    - PATH_CHECKPOINT_FILE: str, Path to the model's checkpoint file.
+    - PATH_CHECKPOINT_FILE (str): Path to the model's checkpoint file.
 
     Returns:
-    - state_dict: dict, The full state dictionary containing all the model's parameters.
-    - keys: list of str, A list of keys with the naming of the components of a checkpoint file.
+    - state_dict (dict): The full state dictionary containing all the model's parameters.
+    - keys (list/str): A list of keys with the naming of the components of a checkpoint file.
     """
     model = torch.load(PATH_CHECKPOINT_FILE)
     state_dict = model['state_dict']
@@ -105,7 +105,7 @@ def get_dataset(coco_path):
                      and images.
 
     Returns:
-    Dataset: An object representing the loaded dataset, prepared for use with models 
+    Dataset (object): An object representing the loaded dataset, prepared for use with models
              trained on COCO-formatted data.
     """
     class DummyArgs:
@@ -118,6 +118,15 @@ def get_dataset(coco_path):
     return dataset
 
 def load_annotations(annotation_path):
+    """
+    Loads annotations from a .json file to a dictionary
+
+    Parameters:
+        annotation_path (str): The file path a dataset file in .json format
+
+    Returns:
+        annotations (dict): A dictionary containing the annotations without any further processing.
+    """
     with open(annotation_path) as file:
         annotations = json.load(file)
     return annotations
@@ -127,10 +136,10 @@ def parse_image_id_from_path(img_path):
     Parse the image ID from an image path
 
     Parameters:
-    - img_path: The full path to the image file.
+    - img_path (str): The full path to the image file.
 
     Returns:
-    - image_id: The image ID as an integer.
+    - image_id (int): The image ID as an integer.
     """
     filename = img_path.split('/')[-1]
 

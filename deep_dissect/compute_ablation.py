@@ -5,46 +5,49 @@ import random
 from copy import deepcopy
 from deep_dissect.utility import get_model_state_dict_and_keys
 
+
 def compute_single_wise_ablations_percentage(
-        PATH_CHECKPOINT_FILE, 
-        ablation_percentage, 
-        ablation_component, 
-        number_of_ablations=1, 
+        PATH_CHECKPOINT_FILE,
+        ablation_percentage,
+        ablation_component,
+        number_of_ablations=1,
         PATH_SAVE_DIR=''):
     """
     This function performs ablations on a specific component of a neural network model stored in a checkpoint file.
-    Ablation is done by setting a percentage of the component's values to zero, simulating the effect of removing them from the model.
-    This process is repeated for a specified number of iterations, each time with a different random set of values ablated.
-    Each ablated version of the model is then saved to the specified directory.
+    Ablation is done by setting a randomly sampled percentage of the component's values to zero, simulating the effect
+    of removing them from the model. This process is repeated for a specified number of iterations, each time with a
+    different random set of values ablated. Each ablated version of the model is then saved to the specified directory.
 
     Parameters:
-    - PATH_CHECKPOINT_FILE: str, Path to the model's checkpoint file.
-    - ablation_percentage: int, The percentage of the component's values to be ablated.
-    - ablation_component: str, The name of the component to be ablated (e.g., a specific layer or weight matrix).
-    - number_of_ablations: int, The number of ablated versions of the model to generate.
-    - PATH_SAVE_DIR: str, The directory where the ablated models will be saved.
+    - PATH_CHECKPOINT_FILE (str): Path to the model's checkpoint file.
+    - ablation_percentage (int): The percentage of the component's values to be ablated.
+    - ablation_component (str): The name of the component to be ablated (e.g., a specific layer or weight matrix).
+    - number_of_ablations (int): The number of ablated versions of the model to generate.
+    - PATH_SAVE_DIR (str): The directory where the ablated models will be saved.
     """
     state_dict, weight_keys = get_model_state_dict_and_keys(PATH_CHECKPOINT_FILE)
-    
+
     if ablation_component not in weight_keys:
-        raise ValueError(f"Component '{ablation_component}' incorrect or not specified. Available options are: {', '.join(weight_keys)}.")
+        raise ValueError(
+            f"Component '{ablation_component}' incorrect or not specified. Available options are: {', '.join(weight_keys)}.")
 
     for i in range(number_of_ablations):
         model = torch.load(PATH_CHECKPOINT_FILE)
         component = model['state_dict'][ablation_component]
-        
+
         total_elements = component.numel()
         elements_to_ablate = int(total_elements * ablation_percentage / 100)
-        
+
         indices = torch.randperm(total_elements)[:elements_to_ablate]
-        
+
         flat_component = component.flatten()
         flat_component[indices] = 0
         component_ablated = flat_component.view(component.shape)
-        
+
         model['state_dict'][ablation_component] = component_ablated
         save_path = f"{PATH_SAVE_DIR}model_{ablation_component}_single_wise_{ablation_percentage}_{i}.pth"
         torch.save(model, save_path)
+
 
 def compute_attention_head_detr_ablations_percentage(
         PATH_CHECKPOINT_FILE,
@@ -54,17 +57,17 @@ def compute_attention_head_detr_ablations_percentage(
         number_of_ablations=1,
         PATH_SAVE_DIR=''):
     """
-    This function performs targeted ablations on attention heads within a specified model by setting a percentage of 
-    their parameters to zero. The ablation is applied to the specified layers of the model's attention mechanism, 
-    specifically to the attention projection weights.
+    This function performs targeted ablations on attention heads within a specified model by setting a randomly sampled
+    percentage of  their parameters to zero. The ablation is applied to the specified layers of the model's attention
+    mechanism, specifically to the input projection weights.
 
     Parameters:
-    - PATH_CHECKPOINT_FILE: str, Path to the model's checkpoint file.
-    - ablation_percentage: int, The percentage of the component's values to be ablated.
-    - ablation_component_template: str, The name of the component to be ablated with placeholder for iteration.
-    - layers_to_ablate: list or range, The layers to ablate (e.g., range(6) for layers 0 to 5).
-    - number_of_ablations: int, The number of ablated versions of the model to generate.
-    - PATH_SAVE_DIR: str, The directory where the ablated models will be saved.
+    - PATH_CHECKPOINT_FILE (str): Path to the model's checkpoint file.
+    - ablation_percentage (int): The percentage of the component's values to be ablated.
+    - ablation_component_template (str): The name of the component to be ablated with placeholder for iteration.
+    - layers_to_ablate (list/range): The layers to ablate (e.g., range(6) for layers 0 to 5).
+    - number_of_ablations (int): The number of ablated versions of the model to generate.
+    - PATH_SAVE_DIR (str): The directory where the ablated models will be saved.
     """
     model = torch.load(PATH_CHECKPOINT_FILE)
 
@@ -79,7 +82,7 @@ def compute_attention_head_detr_ablations_percentage(
 
     for i in range(number_of_ablations):
         ablated_checkpoint = deepcopy(model)
-        
+
         for layer in layers_to_ablate:
             ablation_component = ablation_component_template.format(layer=layer)
             component = ablated_checkpoint['state_dict'][ablation_component]
@@ -98,11 +101,13 @@ def compute_attention_head_detr_ablations_percentage(
 
             ablated_checkpoint['state_dict'][ablation_component] = modified_weights
 
-        save_path = os.path.join(PATH_SAVE_DIR, f"model_" + ablation_component_template.replace(".{layer}", "") + f"_attention_head_{ablation_percentage}_{i}.pth")
+        save_path = os.path.join(PATH_SAVE_DIR, f"model_" + ablation_component_template.replace(".{layer}",
+                                                                                                "") + f"_attention_head_{ablation_percentage}_{i}.pth")
         torch.save(ablated_checkpoint, save_path)
-        print(f"Iteration {i+1} / {number_of_ablations}")
+        print(f"Iteration {i + 1} / {number_of_ablations}")
 
-def compute_component_wise_full_ablations(
+
+def compute_component_wise_complete_ablations(
         PATH_CHECKPOINT_FILE,
         ablation_component,
         PATH_SAVE_DIR=''):
@@ -111,9 +116,9 @@ def compute_component_wise_full_ablations(
     component is ablated.
 
     Parameters:
-    - PATH_CHECKPOINT_FILE: str, Path to the model's checkpoint file.
-    - ablation_component: str, The name of the component to be ablated (e.g., a specific layer or weight matrix).
-    - PATH_SAVE_DIR: str, The directory where the ablated models will be saved.
+    - PATH_CHECKPOINT_FILE (str): Path to the model's checkpoint file.
+    - ablation_component (str): The name of the component to be ablated (e.g., a specific layer or weight matrix).
+    - PATH_SAVE_DIR (str): The directory where the ablated models will be saved.
     """
     model = torch.load(PATH_CHECKPOINT_FILE)
 
@@ -128,7 +133,8 @@ def compute_component_wise_full_ablations(
     save_path = f"{PATH_SAVE_DIR}model_{ablation_component}_component_wise.pth"
     torch.save(ablated_checkpoint, save_path)
 
-def compute_component_layers_progressively_ablations(
+
+def compute_progressive_component_ablations(
         PATH_CHECKPOINT_FILE,
         base_component_path="encoder.layers",
         component_to_ablate="self_attn.attn.in_proj_weight",
@@ -139,10 +145,10 @@ def compute_component_layers_progressively_ablations(
     model saved separately.
 
     Parameters:
-    - PATH_CHECKPOINT_FILE: str, Path to the model's checkpoint file.
-    - base_component_path: str, base path in the state_dict before the layer index and component.
-    - component_to_ablate: str, the specific component after the layer index to be ablated.
-    - PATH_SAVE_DIR: str, directory to save the ablated model checkpoints.
+    - PATH_CHECKPOINT_FILE (str): Path to the model's checkpoint file.
+    - base_component_path (str): Base path in the state_dict before the layer index and component.
+    - component_to_ablate (str): The specific component after the layer index to be ablated.
+    - PATH_SAVE_DIR (str): Directory to save the ablated model checkpoints.
     """
     model = torch.load(PATH_CHECKPOINT_FILE)
 
@@ -166,4 +172,3 @@ def compute_component_layers_progressively_ablations(
 
         save_path = f"{PATH_SAVE_DIR}model_{base_component_path}_{layer}_{component_to_ablate}_component_layers.pth"
         torch.save(ablated_checkpoint, save_path)
-

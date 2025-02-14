@@ -9,6 +9,8 @@ import numpy as np
 def visualize_query_distribution(preds, zero_rows=None):
     """
     Visualizes the distribution of queries by plotting bounding boxes on a grid of subplots.
+    Large horizontal boxes are visualized by red dots, large vertical ones in blue and small boxes in green.
+    Reproduces figure 7 of End-to-End Object Detection with Transformers (https://arxiv.org/abs/2005.12872)
 
     Parameters:
     preds (torch.Tensor): A tensor of predicted bounding boxes with shape [M, N, 4], where M is the number of instances,
@@ -55,7 +57,8 @@ def visualize_query_distribution(preds, zero_rows=None):
 
 def visualize_vector_field_distributions_query_ids(preds_baseline, preds_ablations, color_list):
     """
-    Visualizes the distributions of vector fields for a given set of query IDs using quiver plots.
+    Visualizes the bounding box displacement between two models states e.g. baseline and ablated as vector fields for a
+    given set of query IDs using quiver plots. Intended to be used with DETR-like models.
 
     Parameters:
     preds_baseline (torch.Tensor): Predictions for the baseline model with shape [M, N, 4], where M is the number of instances,
