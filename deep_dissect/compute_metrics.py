@@ -6,18 +6,18 @@ import json
 import os
 
 CLASSES_MMDET = ('person', 'bicycle', 'car', 'motorcycle', 'airplane', 'bus', 'train',
-    'truck', 'boat', 'traffic light', 'fire hydrant', 'stop sign',
-    'parking meter', 'bench', 'bird', 'cat', 'dog', 'horse', 'sheep',
-    'cow', 'elephant', 'bear', 'zebra', 'giraffe', 'backpack', 'umbrella',
-    'handbag', 'tie', 'suitcase', 'frisbee', 'skis', 'snowboard',
-    'sports ball', 'kite', 'baseball bat', 'baseball glove', 'skateboard',
-    'surfboard', 'tennis racket', 'bottle', 'wine glass', 'cup', 'fork',
-    'knife', 'spoon', 'bowl', 'banana', 'apple', 'sandwich', 'orange',
-    'broccoli', 'carrot', 'hot dog', 'pizza', 'donut', 'cake', 'chair',
-    'couch', 'potted plant', 'bed', 'dining table', 'toilet', 'tv',
-    'laptop', 'mouse', 'remote', 'keyboard', 'cell phone', 'microwave',
-    'oven', 'toaster', 'sink', 'refrigerator', 'book', 'clock', 'vase',
-    'scissors', 'teddy bear', 'hair drier', 'toothbrush')
+                 'truck', 'boat', 'traffic light', 'fire hydrant', 'stop sign',
+                 'parking meter', 'bench', 'bird', 'cat', 'dog', 'horse', 'sheep',
+                 'cow', 'elephant', 'bear', 'zebra', 'giraffe', 'backpack', 'umbrella',
+                 'handbag', 'tie', 'suitcase', 'frisbee', 'skis', 'snowboard',
+                 'sports ball', 'kite', 'baseball bat', 'baseball glove', 'skateboard',
+                 'surfboard', 'tennis racket', 'bottle', 'wine glass', 'cup', 'fork',
+                 'knife', 'spoon', 'bowl', 'banana', 'apple', 'sandwich', 'orange',
+                 'broccoli', 'carrot', 'hot dog', 'pizza', 'donut', 'cake', 'chair',
+                 'couch', 'potted plant', 'bed', 'dining table', 'toilet', 'tv',
+                 'laptop', 'mouse', 'remote', 'keyboard', 'cell phone', 'microwave',
+                 'oven', 'toaster', 'sink', 'refrigerator', 'book', 'clock', 'vase',
+                 'scissors', 'teddy bear', 'hair drier', 'toothbrush')
 
 CLASSES = [
     'N/A', 'person', 'bicycle', 'car', 'motorcycle', 'airplane', 'bus',
@@ -42,9 +42,11 @@ for i, class_name in enumerate(CLASSES_MMDET):
         detr_index = CLASSES.index(class_name)
         class_mapping[i] = detr_index
 
+
 def calculate_average_giou_overall_and_save_results(input_path, output_path, iterations, start_idx=0):
     """
-    This function processes a series of pickle files, extracts ground-truth and predicted bounding boxes, and calculates the average GIoU (Generalized Intersection over Union) for the entire dataset (across all classes).
+    This function processes a series of pickle files, extracts ground-truth and predicted bounding boxes, and calculates
+    the average GIoU (Generalized Intersection over Union) for the entire dataset (across all classes).
 
     Parameters:
     - input_path (str): The path where the pickle files are stored. The filename should include the index.
@@ -57,10 +59,10 @@ def calculate_average_giou_overall_and_save_results(input_path, output_path, ite
     Returns:
     - The function saves the results as JSON files in the output path.
     """
-    
+
     for file_idx in range(start_idx, start_idx + iterations):
         file_name = f'{input_path}{file_idx}.pkl'
-        
+
         if not os.path.exists(file_name):
             print(f"File {file_name} does not exist. Skip...")
             continue
@@ -99,6 +101,7 @@ def calculate_average_giou_overall_and_save_results(input_path, output_path, ite
         with open(output_path + output_file_name, 'w') as json_file:
             json.dump(output_data, json_file)
 
+
 def calculate_average_giou_per_class_and_save_results(input_path, output_path, iterations, start_idx=0):
     """
     This function processes a series of Pickle files, extracts ground truth and predicted bounding boxes,
@@ -108,6 +111,7 @@ def calculate_average_giou_per_class_and_save_results(input_path, output_path, i
     - input_path (str): The path where the Pickle files are stored. The filename should include the index.
       Example: "ablation_studies/decoder_cross_attention_30/integrated_ground_truth_decoder_cross_attention_30_"
     - output_path (str): Path to save the json results.
+      Example: "ablation_studies/decoder_cross_attention_30/"
     - iterations (int): The number of files to process, starting from the start index.
     - start_idx (int): The starting index for the files. Default is 0.
     
@@ -118,14 +122,14 @@ def calculate_average_giou_per_class_and_save_results(input_path, output_path, i
 
     for file_idx in range(start_idx, start_idx + iterations):
         file_name = f'{input_path}{file_idx}.pkl'
-        
+
         if not os.path.exists(file_name):
             print(f"File {file_name} does not exist. Skip...")
             continue
-        
+
         with open(file_name, 'rb') as file:
             results_gt_pred = pickle.load(file)
-        
+
         class_giou_sums = {i: 0.0 for i in range(len(CLASSES)) if CLASSES[i] != 'N/A'}
         class_counts = {i: 0 for i in range(len(CLASSES)) if CLASSES[i] != 'N/A'}
 
@@ -151,7 +155,7 @@ def calculate_average_giou_per_class_and_save_results(input_path, output_path, i
 
                 if pred_class in class_mapping:
                     mapped_gt_class = class_mapping[pred_class]
-                    
+
                     if mapped_gt_class == gt_class:
                         giou_value = giou_matrix[gt_idx, pred_idx].item()
                         if mapped_gt_class in class_giou_sums:
@@ -172,9 +176,11 @@ def calculate_average_giou_per_class_and_save_results(input_path, output_path, i
         with open(output_path + output_file_name, 'w') as json_file:
             json.dump(results, json_file)
 
+
 def calculate_average_f1_score_overall_and_save_results(input_path, output_path, iterations, start_idx=0):
     """
-    This function processes a series of pickle files, extracts ground-truth and predicted classes, and calculates the F1 score for classification.
+    This function processes a series of pickle files, extracts ground-truth and predicted classes, and calculates the
+    F1 score for classification.
 
     Parameters:
     - input_path (str): The path where the pickle files are stored. The filename should include the index.
@@ -187,14 +193,14 @@ def calculate_average_f1_score_overall_and_save_results(input_path, output_path,
     Returns:
     - The function saves the F1 score results as JSON files in the output path.
     """
-    
+
     for file_idx in range(start_idx, start_idx + iterations):
         file_path = f'{input_path}{file_idx}.pkl'
-        
+
         if not os.path.exists(file_path):
             print(f"File {file_path} does not exist. Skip...")
             continue
-        
+
         with open(file_path, 'rb') as file:
             data = pickle.load(file)
 
@@ -230,7 +236,8 @@ def calculate_average_f1_score_overall_and_save_results(input_path, output_path,
                     all_gt_classes.append(-1)
                     all_pred_classes.append(-1)
 
-        valid_indices = [i for i, (gt, pred) in enumerate(zip(all_gt_classes, all_pred_classes)) if gt != -1 and pred != -1]
+        valid_indices = [i for i, (gt, pred) in enumerate(zip(all_gt_classes, all_pred_classes)) if
+                         gt != -1 and pred != -1]
         valid_gt_classes = [all_gt_classes[i] for i in valid_indices]
         valid_pred_classes = [all_pred_classes[i] for i in valid_indices]
 
@@ -244,9 +251,11 @@ def calculate_average_f1_score_overall_and_save_results(input_path, output_path,
         with open(output_path + output_file_path, 'w') as json_file:
             json.dump(result, json_file)
 
+
 def calculate_average_f1_score_per_class_and_save_results(input_path, output_path, iterations, start_idx=0):
     """
-    This function processes a series of pickle files, extracts ground-truth and predicted classes, and calculates the F1 scores for each class.
+    This function processes a series of pickle files, extracts ground-truth and predicted classes, and calculates the
+    F1 scores for each class.
 
     Parameters:
     - input_path (str): The path where the pickle files are stored. The filename should include the index.
@@ -259,14 +268,14 @@ def calculate_average_f1_score_per_class_and_save_results(input_path, output_pat
     Returns:
     - The function saves the F1 score results for each class as JSON files in the output path.
     """
-    
+
     for file_idx in range(start_idx, start_idx + iterations):
         file_path = f'{input_path}{file_idx}.pkl'
-        
+
         if not os.path.exists(file_path):
             print(f"File {file_path} does not exist. Skip...")
             continue
-        
+
         with open(file_path, 'rb') as file:
             data = pickle.load(file)
 
@@ -302,7 +311,8 @@ def calculate_average_f1_score_per_class_and_save_results(input_path, output_pat
                     all_gt_classes.append(-1)
                     all_pred_classes.append(-1)
 
-        valid_indices = [k for k, (gt, pred) in enumerate(zip(all_gt_classes, all_pred_classes)) if gt != -1 and pred != -1]
+        valid_indices = [k for k, (gt, pred) in enumerate(zip(all_gt_classes, all_pred_classes)) if
+                         gt != -1 and pred != -1]
         valid_gt_classes = [all_gt_classes[k] for k in valid_indices]
         valid_pred_classes = [all_pred_classes[k] for k in valid_indices]
 

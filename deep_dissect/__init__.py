@@ -2,7 +2,7 @@ import torch.utils.data
 import torchvision
 
 from .compute_ablation import *
-from .compute_giou_f1_results import *
+from .compute_metrics import *
 from .compute_integrated_grouth_truth import *
 from .model_inference import *
 from .utility import *
