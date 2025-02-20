@@ -15,12 +15,12 @@
 
 ## Installation
 
-To install the `deep_dissect` package, clone the repository and install it using pip:
+To install the `deep_dissect` package, clone the repository and install it using (cuda 10.2 is needed for this installation):
 
 ```bash
 git clone https://repo.git
 cd deep_dissect
-pip install -e .
+python install.py
 ```
 
 ## License
