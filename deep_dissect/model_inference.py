@@ -5,6 +5,20 @@ from mmengine.structures import InstanceData
 from deep_dissect.utility import get_dataset, load_annotations, parse_image_id_from_path
 from PIL import Image
 import json
+import numpy as np
+import random
+
+def set_seed(seed=42):
+    torch.manual_seed(seed)
+    np.random.seed(seed)
+    random.seed(seed)
+    if torch.cuda.is_available():
+        torch.cuda.manual_seed(seed)
+        torch.cuda.manual_seed_all(seed)
+        torch.backends.cudnn.deterministic = True
+        torch.backends.cudnn.benchmark = False
+
+set_seed(42)
 
 
 def compute_predictions_torch_hub(model, dataset):
